@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+.ipynb_checkpoints/
+hf_upload/
+models/yield_model.pkl
+models/yield_model.joblib
+static/plots/

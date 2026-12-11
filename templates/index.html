@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CropSense — Smart Agriculture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:     #2d6a4f;
+      --green-mid: #40916c;
+      --green-lt:  #74c69d;
+      --cream:     #f8f4ec;
+      --earth:     #b5835a;
+      --dark:      #1a1a1a;
+      --muted:     #6b7280;
+      --card:      #ffffff;
+      --border:    #e4ddd0;
+      --purple:    #6d4c9f;
+      --blue:      #2c6fad;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 10% 20%, rgba(45,106,79,.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 80%, rgba(181,131,90,.07) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    header {
+      position: relative; z-index: 10;
+      padding: 2.5rem 3rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: .75rem; }
+    .logo-icon {
+      width: 42px; height: 42px;
+      background: var(--green);
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 1.3rem;
+    }
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--green); letter-spacing: -.02em;
+    }
+    .logo-text span { color: var(--earth); }
+    .header-tag {
+      font-size: .75rem; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); background: var(--border);
+      padding: .35rem .9rem; border-radius: 99px;
+    }
+
+    .hero {
+      position: relative; z-index: 10;
+      text-align: center; padding: 4rem 2rem 2rem;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 900; line-height: 1.1;
+      color: var(--dark); margin-bottom: 1rem;
+    }
+    .hero h1 em { font-style: italic; color: var(--green-mid); }
+    .hero p { color: var(--muted); font-size: 1.05rem; max-width: 480px; margin: 0 auto; }
+
+    main {
+      position: relative; z-index: 10;
+      max-width: 960px; margin: 2.5rem auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 2.5rem;
+      box-shadow: 0 4px 40px rgba(0,0,0,.06);
+      margin-bottom: 2rem;
+      animation: fadeUp .5s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(18px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .section-label {
+      display: flex; align-items: center; gap: .6rem;
+      font-size: .72rem; font-weight: 600;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: var(--green-mid); margin-bottom: 1.5rem;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
+
+    @media(max-width:680px) {
+      .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      header { padding: 1.5rem; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: .45rem; }
+    label {
+      font-size: .78rem; font-weight: 500;
+      letter-spacing: .04em; color: var(--muted);
+      text-transform: uppercase;
+    }
+    input, select {
+      padding: .7rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem; background: var(--cream);
+      color: var(--dark);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none; width: 100%;
+    }
+    input:focus, select:focus {
+      border-color: var(--green-mid);
+      box-shadow: 0 0 0 3px rgba(64,145,108,.12);
+      background: #fff;
+    }
+
+    .btn-wrap { text-align: center; margin-top: 2rem; }
+    button[type=submit] {
+      background: var(--green); color: #fff;
+      border: none; padding: .95rem 3.5rem;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 500;
+      letter-spacing: .03em; cursor: pointer;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(45,106,79,.25);
+    }
+    button[type=submit]:hover {
+      background: var(--green-mid);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(45,106,79,.3);
+    }
+
+    /* ── Result cards ──────────────────────────────────────────────────────── */
+    .results {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+      animation: fadeUp .4s ease both; margin-bottom: 2rem;
+    }
+    @media(max-width:560px) { .results { grid-template-columns: 1fr; } }
+
+    .result-card {
+      border-radius: 16px; padding: 1.8rem;
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .result-card.crop {
+      background: linear-gradient(135deg, #d8f3dc 0%, #b7e4c7 100%);
+      border: 1px solid #95d5b2;
+    }
+    .result-card.yield {
+      background: linear-gradient(135deg, #fef9ef 0%, #fde8c8 100%);
+      border: 1px solid #e9c46a;
+    }
+    .result-icon { font-size: 2rem; margin-bottom: .3rem; }
+    .result-label {
+      font-size: .72rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--green);
+    }
+    .result-card.yield .result-label { color: var(--earth); }
+    .result-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 700;
+      color: var(--dark); line-height: 1.2;
+    }
+    .result-empty { color: var(--muted); font-size: .9rem; font-style: italic; }
+
+    .divider {
+      display: flex; align-items: center; gap: 1rem;
+      margin: .5rem 0 1.5rem;
+      color: var(--muted); font-size: .8rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── Gemini AI insight card ─────────────────────────────────────────────── */
+    .ai-insight-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green-mid);
+      border-radius: 20px; padding: 2.5rem;
+      box-shadow: 0 4px 40px rgba(0,0,0,.06);
+      margin-bottom: 2rem;
+      animation: fadeUp .5s ease both;
+      animation-delay: .1s;
+    }
+    .ai-insight-card p {
+      line-height: 1.8; color: var(--dark);
+      font-size: .97rem; white-space: pre-line;
+    }
+
+    /* ── XAI charts grid ────────────────────────────────────────────────────── */
+    .xai-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      animation: fadeUp .5s ease both;
+      animation-delay: .15s;
+    }
+    @media(max-width:680px) { .xai-grid { grid-template-columns: 1fr; } }
+
+    .xai-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      box-shadow: 0 4px 40px rgba(0,0,0,.06);
+    }
+    .xai-card.shap { border-top: 4px solid var(--purple); }
+    .xai-card.lime { border-top: 4px solid var(--blue); }
+
+    .xai-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; font-weight: 700;
+      margin-bottom: .3rem;
+    }
+    .xai-card.shap .xai-title { color: var(--purple); }
+    .xai-card.lime .xai-title { color: var(--blue); }
+
+    .xai-subtitle {
+      font-size: .78rem; color: var(--muted);
+      margin-bottom: 1.2rem; line-height: 1.5;
+    }
+
+    .xai-card img {
+      width: 100%; border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .xai-legend {
+      margin-top: .9rem;
+      font-size: .78rem; color: var(--muted);
+      line-height: 1.6;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%; margin-right: 4px;
+    }
+    .dot.red  { background: #e63946; }
+    .dot.blue { background: #2c6fad; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌾</div>
+    <div class="logo-text">Crop<span>Sense</span></div>
+  </div>
+  <div class="header-tag">Smart Agriculture · India</div>
+</header>
+
+<div class="hero">
+  <h1>Predict your <em>best crop</em><br/>& expected yield</h1>
+  <p>Enter your soil and climate data to get AI-powered crop recommendations and yield forecasts.</p>
+</div>
+
+<main>
+
+  <!-- ── Prediction result cards ── -->
+  {% if crop_text or yield_text %}
+  <div class="results">
+    <div class="result-card crop">
+      <div class="result-icon">🌱</div>
+      <div class="result-label">Recommended Crop</div>
+      {% if crop_text %}
+        <div class="result-value">{{ crop_text | replace("🌱 Recommended Crop: ", "") }}</div>
+      {% else %}
+        <div class="result-empty">—</div>
+      {% endif %}
+    </div>
+    <div class="result-card yield">
+      <div class="result-icon">🌾</div>
+      <div class="result-label">Predicted Yield</div>
+      {% if yield_text %}
+        <div class="result-value">{{ yield_text | replace("🌾 Predicted Yield: ", "") }}</div>
+      {% else %}
+        <div class="result-empty">—</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Gemini AI Insight ── -->
+  {% if description %}
+  <div class="ai-insight-card">
+    <div class="section-label">🤖 Gemini AI Insight</div>
+    <p>{{ description }}</p>
+  </div>
+  {% endif %}
+
+  <!-- ── SHAP + LIME Charts ── -->
+  {% if shap_img or lime_img %}
+  <div class="xai-grid">
+
+    {% if shap_img %}
+    <div class="xai-card shap">
+      <div class="xai-title">📊 SHAP Explanation</div>
+      <div class="xai-subtitle">
+        Shows how much each soil/climate feature <strong>pushed</strong> the model
+        toward this crop prediction — globally grounded in Shapley values.
+      </div>
+      <img src="{{ url_for('static', filename=shap_img) }}" alt="SHAP Waterfall Plot"/>
+      <div class="xai-legend">
+        <span class="dot red"></span> Feature pushed prediction <strong>higher</strong> &nbsp;
+        <span class="dot blue"></span> Feature pushed prediction <strong>lower</strong>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if lime_img %}
+    <div class="xai-card lime">
+      <div class="xai-title">🍋 LIME Explanation</div>
+      <div class="xai-subtitle">
+        A simple local model approximates <strong>this specific prediction</strong> —
+        showing which features were most decisive for your exact inputs.
+      </div>
+      <img src="{{ url_for('static', filename=lime_img) }}" alt="LIME Bar Chart"/>
+      <div class="xai-legend">
+        <span class="dot red"></span> Feature supports this crop &nbsp;
+        <span class="dot blue"></span> Feature contradicts this crop
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+  {% endif %}
+
+  <!-- ── Input Form ── -->
+  <div class="card">
+    <form action="/predict" method="POST">
+
+      <div class="section-label">Soil Nutrients</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Nitrogen (N)</label>
+          <input type="number" name="N" placeholder="e.g. 90" step="any" required/>
+        </div>
+        <div class="field">
+          <label>Phosphorus (P)</label>
+          <input type="number" name="P" placeholder="e.g. 42" step="any" required/>
+        </div>
+        <div class="field">
+          <label>Potassium (K)</label>
+          <input type="number" name="K" placeholder="e.g. 43" step="any" required/>
+        </div>
+      </div>
+
+      <div class="divider">Climate</div>
+
+      <div class="grid-4">
+        <div class="field">
+          <label>Temperature (°C)</label>
+          <input type="number" name="temperature" placeholder="e.g. 25" step="any" required/>
+        </div>
+        <div class="field">
+          <label>Humidity (%)</label>
+          <input type="number" name="humidity" placeholder="e.g. 80" step="any" required/>
+        </div>
+        <div class="field">
+          <label>pH Level</label>
+          <input type="number" name="ph" placeholder="e.g. 6.5" step="any" required/>
+        </div>
+        <div class="field">
+          <label>Rainfall (mm)</label>
+          <input type="number" name="rainfall" placeholder="e.g. 200" step="any" required/>
+        </div>
+      </div>
+
+      <div class="divider">Farm Details</div>
+
+      <div class="grid-4">
+        <div class="field">
+          <label>State</label>
+          <select name="State" required>
+            <option value="" disabled selected>Select State</option>
+            {% for state in states %}
+            <option value="{{ state }}">{{ state | title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Season</label>
+          <select name="Season" required>
+            <option value="" disabled selected>Select Season</option>
+            {% for season in seasons %}
+            <option value="{{ season }}">{{ season | title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Crop Year</label>
+          <input type="number" name="Crop_Year" placeholder="e.g. 2024" min="1990" max="2030" required/>
+        </div>
+        <div class="field">
+          <label>Area (hectares)</label>
+          <input type="number" name="Area" placeholder="e.g. 100" step="any" required/>
+        </div>
+      </div>
+
+      <div class="btn-wrap">
+        <button type="submit">Predict Now →</button>
+      </div>
+
+    </form>
+  </div>
+
+</main>
+</body>
+</html>
